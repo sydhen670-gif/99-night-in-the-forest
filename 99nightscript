@@ -1,0 +1,155 @@
+--// Voidware Style GUI
+--// 99 Nights In The Forest
+
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/1f0yt/community/main/Obsidian.lua"))()
+
+local Window = Library:CreateWindow({
+    Title = "Voidware | 99 Nights In The Forest",
+    Style = 1,
+    Size = Vector2.new(550, 400),
+    Theme = "Dark"
+})
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+--// ITEMS
+local SelectedItem = "Fuel"
+
+local Items = {
+    "Fuel",
+    "Metal",
+    "Wood",
+    "Stone",
+    "Battery",
+    "Ammo",
+    "Medkit"
+}
+
+--// FUNCTIONS
+local function GetRoot()
+    local Character = LocalPlayer.Character
+
+    if Character and Character:FindFirstChild("HumanoidRootPart") then
+        return Character.HumanoidRootPart
+    end
+end
+
+local function BringItem(ItemName)
+    local HRP = GetRoot()
+
+    if not HRP then
+        return
+    end
+
+    for _,v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and string.lower(v.Name) == string.lower(ItemName) then
+            v.CFrame = HRP.CFrame + Vector3.new(math.random(-4,4),0,math.random(-4,4))
+        end
+    end
+end
+
+local function BringAll()
+    local HRP = GetRoot()
+
+    if not HRP then
+        return
+    end
+
+    for _,v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") then
+            for _,Item in pairs(Items) do
+                if string.lower(v.Name) == string.lower(Item) then
+                    v.CFrame = HRP.CFrame + Vector3.new(math.random(-6,6),0,math.random(-6,6))
+                end
+            end
+        end
+    end
+end
+
+--// TAB
+local MainTab = Window:AddTab("Main")
+local MainSection = MainTab:AddSection("Bring System")
+
+--// DROPDOWN
+MainSection:AddDropdown({
+    Name = "Select Item",
+    Default = "Fuel",
+    Options = Items,
+    Callback = function(Value)
+        SelectedItem = Value
+    end
+})
+
+--// BRING SELECTED ITEM
+MainSection:AddButton({
+    Name = "Bring Selected Item",
+    Callback = function()
+        BringItem(SelectedItem)
+
+        Library:Notify({
+            Title = "Voidware",
+            Description = "Brought "..SelectedItem,
+            Time = 3
+        })
+    end
+})
+
+--// BRING ALL
+MainSection:AddButton({
+    Name = "Bring All",
+    Callback = function()
+        BringAll()
+
+        Library:Notify({
+            Title = "Voidware",
+            Description = "All Items Brought",
+            Time = 3
+        })
+    end
+})
+
+--// BRING FUEL
+MainSection:AddButton({
+    Name = "Bring Fuel",
+    Callback = function()
+        BringItem("Fuel")
+
+        Library:Notify({
+            Title = "Voidware",
+            Description = "Fuel Brought",
+            Time = 3
+        })
+    end
+})
+
+--// BRING METAL
+MainSection:AddButton({
+    Name = "Bring Metal",
+    Callback = function()
+        BringItem("Metal")
+
+        Library:Notify({
+            Title = "Voidware",
+            Description = "Metal Brought",
+            Time = 3
+        })
+    end
+})
+
+--// TOGGLE UI
+MainSection:AddBind({
+    Name = "Toggle UI",
+    Default = Enum.KeyCode.RightControl,
+    Hold = false,
+    Callback = function()
+        Window:Toggle()
+    end
+})
+
+--// NOTIFY
+Library:Notify({
+    Title = "Voidware Loaded",
+    Description = "99 Nights In The Forest GUI Ready",
+    Time = 5
+})
